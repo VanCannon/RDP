@@ -1,0 +1,27 @@
+
+services:
+  guacd:
+    image: guacamole/guacd
+    restart: always
+    volumes:
+      - ./drive:/drive:rw
+      - ./record:/record:rw
+  
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - guacd
+    environment:
+      - GUACD_HOSTNAME=guacd
+      - GUACD_PORT=4822
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - NEXT_PUBLIC_API_URL=ws://localhost:8080/api/ws
